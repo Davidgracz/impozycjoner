@@ -851,6 +851,16 @@ def crop_centre(source_w: float, source_h: float, gross_w: float, gross_h: float
                          f'{source_w:.2f} × {source_h:.2f} mm przy X={x:g}, Y={y:g} mm.')
 
 
+def _safe_set_cropbox(page, rect):
+    """set_cropbox z tolerancją na błędy zaokrągleń MediaBox."""
+    try:
+        page.set_cropbox(rect)
+    except ValueError:
+        eps = 1e-3  # pt, ok. 0,0004 mm
+        page.set_cropbox(fitz.Rect(rect.x0 + eps, rect.y0 + eps,
+                                   rect.x1 - eps, rect.y1 - eps))
+
+
 def _place_pdf(target: fitz.Page, p: SourcePage, slot: Slot, s: Settings,
                sources: dict[str, fitz.Document],
                offsets: dict[str, tuple[float, float]] | None = None):
@@ -957,11 +967,11 @@ def _place_pdf(target: fitz.Page, p: SourcePage, slot: Slot, s: Settings,
     old_crop = fitz.Rect(original.cropbox)
     try:
         original.set_rotation(0)
-        original.set_cropbox(media)
+        _safe_set_cropbox(original, media)
         target.show_pdf_page(box, sources[p.path], p.index,
                              clip=visible, rotate=angle, keep_proportion=True)
     finally:
-        original.set_cropbox(old_crop)
+        _safe_set_cropbox(original, old_crop)
         original.set_rotation(original_angle)
 
 

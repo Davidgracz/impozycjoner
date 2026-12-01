@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Fixed "CropBox not in MediaBox" when previewing/exporting PDFs with fractional or offset MediaBox: `set_cropbox` is retried with a 0.001 pt inset (`_safe_set_cropbox`). Test written, not yet run (needs PyMuPDF).
+
 ## 0.4.1 — 2026-10-14
 
 - Reworked crop UI to source PDF → net dimensions → per-edge bleed → automatically derived gross size.
